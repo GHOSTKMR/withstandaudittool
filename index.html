@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
   <meta name="theme-color" content="#0d3b2e">
   <title>WithStand · Food Safety Audit</title>
-  <link rel="manifest" href="https://progressier.app/XIsTlH0HAisBBUstdtn4/progressier.json"/>
-<script defer src="https://progressier.app/XIsTlH0HAisBBUstdtn4/script.js"></script>
+  
+  
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -48,12 +48,35 @@
 
     * { font-family: 'Inter', 'Cairo', 'Segoe UI', system-ui, sans-serif; }
 
+    html {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      height: 100%;
+    }
+
     body {
       background: var(--bg-body);
       color: var(--text-main);
       transition: background 0.25s, color 0.25s;
-      padding-bottom: 80px;
+      padding-bottom: 100px;
       font-size: 15px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      min-height: 100%;
+      position: relative;
+    }
+
+    body.protected {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    input, textarea, select {
+      -webkit-user-select: text !important;
+      user-select: text !important;
     }
 
     .ws-header {
@@ -99,6 +122,56 @@
       margin: 0;
       color: #d8e7e1;
       letter-spacing: 0.3px;
+    }
+
+    /* ===== AUDITOR PROFILE PICTURE IN HEADER ===== */
+    .ws-auditor-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      border: 2px solid rgba(240,213,140,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      transition: 0.2s;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .ws-auditor-avatar:hover { border-color: #f0d58c; transform: scale(1.05); }
+    .ws-auditor-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ws-auditor-avatar i {
+      font-size: 1.3rem;
+      color: #f0d58c;
+    }
+    .ws-auditor-avatar::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #f0d58c;
+      border: 2px solid var(--header-bg);
+    }
+
+    .ws-auditor-name {
+      font-size: 0.72rem;
+      color: #d8e7e1;
+      font-weight: 600;
+      max-width: 90px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: right;
     }
 
     .ws-clock {
@@ -350,6 +423,7 @@
     }
     .additional-row .remove-row:hover { opacity: 1; transform: scale(1.1); }
 
+    /* ===== CAMERA MODAL ===== */
     .camera-modal .modal-content {
       background: #000;
       border: none;
@@ -373,12 +447,42 @@
       overflow: hidden;
     }
 
+    .camera-viewport {
+      position: relative;
+      width: 100%;
+      max-height: 65vh;
+      overflow: hidden;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     #cameraVideo {
       width: 100%;
+      height: auto;
       max-height: 65vh;
       object-fit: contain;
       background: #000;
       display: block;
+      transform-origin: center center;
+      transition: transform 0.1s linear;
+      touch-action: none;
+    }
+
+    .camera-zoom-indicator {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.6);
+      color: #f0d58c;
+      padding: 4px 14px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 3;
+      display: none;
     }
 
     .camera-loader {
@@ -409,6 +513,8 @@
       font-size: 0.9rem;
       opacity: 0.85;
       color: #fff;
+      text-align: center;
+      padding: 0 20px;
     }
 
     #cameraCanvas { display: none; }
@@ -421,6 +527,7 @@
       align-items: center;
       gap: 20px;
       border-top: 1px solid rgba(255,255,255,0.1);
+      flex-wrap: wrap;
     }
     .camera-shutter {
       width: 68px;
@@ -455,24 +562,42 @@
     .camera-btn:hover { background: rgba(255,255,255,0.3); }
     .camera-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
+    .camera-zoom-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.1);
+      padding: 8px 14px;
+      border-radius: 50px;
+      color: #fff;
+      flex: 1 1 200px;
+      max-width: 340px;
+    }
+    .camera-zoom-wrap input[type="range"] {
+      width: 100%;
+      accent-color: #f0d58c;
+      cursor: pointer;
+    }
+    .camera-zoom-wrap .zoom-value {
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-width: 44px;
+      text-align: center;
+      color: #f0d58c;
+    }
+    .camera-zoom-wrap i {
+      font-size: 1rem;
+      opacity: 0.8;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .camera-zoom-wrap i:hover { opacity: 1; color: #f0d58c; }
+
     .ws-footer {
       background: var(--card-bg);
       border-top: 1px solid var(--border-light);
       padding: 12px 0;
       box-shadow: 0 -4px 20px rgba(0,0,0,0.04);
-    }
-
-    /* ===== PROTECTION STYLES ===== */
-    body.protected {
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-    input, textarea, select {
-      -webkit-user-select: text !important;
-      user-select: text !important;
     }
 
     .ws-watermark {
@@ -499,53 +624,52 @@
       border-radius: 16px 16px 0 0;
       border: none;
     }
-    .password-modal .modal-body {
-      padding: 24px;
-    }
+    .password-modal .modal-body { padding: 24px; }
     .password-modal .lock-icon {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: var(--ws-mint);
-      color: var(--ws-green);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.8rem;
-      margin: 0 auto 16px;
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--ws-mint); color: var(--ws-green);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin: 0 auto 16px;
     }
     .password-modal input[type="password"] {
-      text-align: center;
-      font-size: 1.4rem;
-      letter-spacing: 8px;
-      font-weight: 700;
-      padding: 12px;
+      text-align: center; font-size: 1.4rem; letter-spacing: 8px;
+      font-weight: 700; padding: 12px;
     }
-    .password-error {
-      color: var(--ws-red);
-      font-size: 0.85rem;
-      margin-top: 8px;
-      min-height: 20px;
-    }
+    .password-error { color: var(--ws-red); font-size: 0.85rem; margin-top: 8px; min-height: 20px; }
     .contact-dev-btn {
-      background: #fff0ef;
-      color: var(--ws-red);
-      border: 1.5px solid #f0ceca;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 700;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      transition: 0.15s;
-      font-size: 0.9rem;
+      background: #fff0ef; color: var(--ws-red);
+      border: 1.5px solid #f0ceca; border-radius: 10px;
+      padding: 10px 16px; font-weight: 700; width: 100%;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none; transition: 0.15s; font-size: 0.9rem;
     }
-    .contact-dev-btn:hover {
-      background: var(--ws-red);
-      color: #fff;
+    .contact-dev-btn:hover { background: var(--ws-red); color: #fff; }
+
+    /* ============================================================
+       PROGRESSIER — HIDDEN COMPLETELY
+       ============================================================ */
+    #progressier-button,
+    .progressier-button,
+    #progressier-badge,
+    .progressier-badge,
+    a[href*="progressier.app"],
+    a[href*="progressier.com"],
+    [id*="progressier" i],
+    [class*="progressier" i],
+    [data-progressier],
+    [data-progressier-button],
+    div[style*="progressier"],
+    iframe[src*="progressier"] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      overflow: hidden !important;
+      position: absolute !important;
+      left: -9999px !important;
+      top: -9999px !important;
     }
 
     @media (max-width: 768px) {
@@ -560,6 +684,18 @@
       .camera-controls { padding: 12px; gap: 14px; }
       .camera-shutter { width: 60px; height: 60px; }
       .camera-btn { width: 44px; height: 44px; font-size: 1.1rem; }
+
+      .ws-auditor-avatar { width: 38px; height: 38px; }
+      .ws-auditor-name { display: none; }
+
+      /* Footer is NOT fixed on mobile — flows at bottom so scroll works */
+      .ws-footer.fixed-bottom {
+        position: static !important;
+        bottom: auto !important;
+      }
+      body {
+        padding-bottom: 20px;
+      }
     }
 
     @media print {
@@ -580,6 +716,7 @@
     [dir="rtl"] .text-end { text-align: left !important; }
     [dir="rtl"] .additional-row .remove-row { right: auto; left: 8px; }
   </style>
+<script>if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (r) { r.forEach(function (s) { s.unregister(); }); });</script>
 </head>
 <body>
 
@@ -597,6 +734,15 @@
       </div>
 
       <div class="d-flex align-items-center gap-2 flex-wrap">
+        <!-- AUDITOR PROFILE PICTURE (top corner) -->
+        <div class="d-flex align-items-center gap-2" id="auditorHeaderWrap" title="Click to change profile picture">
+          <span class="ws-auditor-name" id="headerAuditorName">Auditor</span>
+          <div class="ws-auditor-avatar" id="headerAuditorAvatar" onclick="document.getElementById('headerProfileFile').click()">
+            <i class="bi bi-person-fill"></i>
+          </div>
+          <input type="file" id="headerProfileFile" accept="image/*" hidden onchange="handleProfilePhoto(event)">
+        </div>
+
         <div class="ws-clock" id="digitalClock">
           <i class="bi bi-clock"></i>
           <span id="clockDisplay">--:--:--</span>
@@ -788,6 +934,30 @@
       <div class="col-md-6">
         <div class="card p-4">
           <h5 class="fw-bold" id="settingsTitle"><i class="bi bi-person-circle me-2" style="color:var(--ws-green);"></i>Profile & Roles</h5>
+
+          <!-- Auditor profile picture in Settings -->
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="ws-auditor-avatar" style="width:72px; height:72px; border-color:var(--ws-green);" id="settingsAuditorAvatar" onclick="document.getElementById('settingsProfileFile').click()">
+              <i class="bi bi-person-fill" style="color:var(--ws-green);"></i>
+            </div>
+            <div class="flex-grow-1">
+              <div class="fw-bold" style="font-size:0.9rem;">Auditor Profile Picture</div>
+              <small class="text-muted" style="font-size:0.75rem;">Click the picture to upload or take a photo. Appears in the header and PDF report.</small>
+              <div class="d-flex gap-2 mt-2 flex-wrap">
+                <button class="btn btn-ws-mint btn-sm" onclick="document.getElementById('settingsProfileFile').click()">
+                  <i class="bi bi-upload"></i> Upload
+                </button>
+                <button class="btn btn-ws-mint btn-sm" onclick="openCamera('profile')">
+                  <i class="bi bi-camera"></i> Camera
+                </button>
+                <button class="btn btn-ws-danger btn-sm" onclick="clearProfilePhoto()" id="btnClearProfilePhoto">
+                  <i class="bi bi-trash"></i> Remove
+                </button>
+              </div>
+              <input type="file" id="settingsProfileFile" accept="image/*" hidden onchange="handleProfilePhoto(event)">
+            </div>
+          </div>
+
           <div class="mb-3">
             <label class="form-label" id="lblProfileName">Display Name</label>
             <input type="text" class="form-control" id="profileName" placeholder="Auditor name">
@@ -850,7 +1020,10 @@
         <button type="button" class="btn-close btn-close-white" onclick="closeCamera()" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <video id="cameraVideo" autoplay playsinline muted webkit-playsinline style="display:none;"></video>
+        <div class="camera-viewport" id="cameraViewport">
+          <video id="cameraVideo" autoplay playsinline muted webkit-playsinline style="display:none;"></video>
+          <div class="camera-zoom-indicator" id="zoomIndicator">1.0×</div>
+        </div>
         <canvas id="cameraCanvas"></canvas>
 
         <div class="camera-loader" id="cameraLoader">
@@ -864,12 +1037,18 @@
         <div id="cameraError" style="display:none; color:#fff; text-align:center; padding:40px 20px; width:100%;">
           <i class="bi bi-exclamation-triangle" style="font-size:3rem; color:#f0d58c;"></i>
           <p class="mt-3" id="cameraErrorText">Camera access is not available.</p>
-          <button class="btn btn-ws mt-2" onclick="document.getElementById('cameraFallback').click()">
-            <i class="bi bi-folder2-open"></i> <span id="cameraFallbackLabel">Choose from Files</span>
-          </button>
+          <div class="mt-3 d-flex flex-column gap-2 align-items-center">
+            <button class="btn btn-ws" id="cameraRetryBtn2" onclick="retryCamera()">
+              <i class="bi bi-arrow-clockwise"></i> Try Again
+            </button>
+            <button class="btn btn-ws-outline" onclick="document.getElementById('cameraFallback').click()">
+              <i class="bi bi-folder2-open"></i> <span id="cameraFallbackLabel">Choose from Files</span>
+            </button>
+          </div>
           <input type="file" id="cameraFallback" accept="image/*" hidden>
         </div>
       </div>
+
       <div class="camera-controls" id="cameraControls" style="display:none;">
         <button class="camera-btn" id="switchCamBtn" onclick="switchCamera()" title="Switch Camera">
           <i class="bi bi-arrow-repeat"></i>
@@ -878,6 +1057,13 @@
         <button class="camera-btn" onclick="closeCamera()" title="Cancel">
           <i class="bi bi-x-lg"></i>
         </button>
+
+        <div class="camera-zoom-wrap">
+          <i class="bi bi-zoom-out" onclick="stepZoom(-0.5)" title="Zoom out"></i>
+          <input type="range" id="cameraZoom" min="1" max="5" step="0.1" value="1" oninput="applyZoom(this.value)">
+          <span class="zoom-value" id="zoomValue">1.0×</span>
+          <i class="bi bi-zoom-in" onclick="stepZoom(0.5)" title="Zoom in"></i>
+        </div>
       </div>
     </div>
   </div>
@@ -912,7 +1098,6 @@
           </button>
         </div>
 
-        <!-- ===== ALWAYS-VISIBLE CONTACT INFO ===== -->
         <div class="mt-4 pt-3" style="border-top: 1px dashed var(--border-light);">
           <p class="text-muted small mb-2">
             <i class="bi bi-info-circle me-1"></i>
@@ -983,7 +1168,7 @@ const CHECKLIST = [
   ]}
 ];
 
-let db = { audits: [], actions: [], profile: { name: '', role: 'Auditor' } };
+let db = { audits: [], actions: [], profile: { name: '', role: 'Auditor', photo: '' } };
 let currentOverallPhoto = '';
 let visitStartTime = null;
 let visitEndTime = null;
@@ -1030,6 +1215,11 @@ document.body.classList.add('protected');
 })();
 
 /* ============================================================
+   PROGRESSIER — REMOVE FROM DOM COMPLETELY
+   ============================================================ */
+
+
+/* ============================================================
    PDF PASSWORD GATE
    ============================================================ */
 const PDF_PASSWORD = '000000';
@@ -1068,21 +1258,15 @@ function requestPdfExport(auditId) {
 
 function updateAttemptInfo() {
   const info = document.getElementById('attemptInfo');
-  if (pdfPasswordAttempts > 0) {
-    info.textContent = `Attempts: ${pdfPasswordAttempts} / 3`;
-  } else {
-    info.textContent = '';
-  }
+  if (pdfPasswordAttempts > 0) info.textContent = `Attempts: ${pdfPasswordAttempts} / 3`;
+  else info.textContent = '';
 }
 
 function verifyPdfPassword() {
   const entered = document.getElementById('pdfPassword').value.trim();
   const errEl = document.getElementById('passwordError');
 
-  if (!entered) {
-    errEl.textContent = 'Please enter the password.';
-    return;
-  }
+  if (!entered) { errEl.textContent = 'Please enter the password.'; return; }
 
   if (entered === PDF_PASSWORD) {
     pdfPasswordAttempts = 0;
@@ -1138,16 +1322,65 @@ let currentFacingMode = 'environment';
 let cameraTarget = null;
 let cameraTimeoutHandle = null;
 let cameraModalInstance = null;
+let currentZoom = 1.0;
+let nativeZoomSupported = false;
+let nativeZoomRange = { min: 1, max: 1 };
+let videoTrack = null;
+let pinchStartDistance = 0;
+let pinchStartZoom = 1.0;
 
 async function openCamera(target) {
   cameraTarget = target;
+
   const modalEl = document.getElementById('cameraModal');
   if (!cameraModalInstance) {
     cameraModalInstance = new bootstrap.Modal(modalEl, { backdrop: 'static', keyboard: false });
   }
+  currentZoom = 1.0;
+  nativeZoomSupported = false;
+  nativeZoomRange = { min: 1, max: 1 };
+
+  const zoomSlider = document.getElementById('cameraZoom');
+  const zoomVal = document.getElementById('zoomValue');
+  const indicator = document.getElementById('zoomIndicator');
+  if (zoomSlider) { zoomSlider.min = 1; zoomSlider.max = 5; zoomSlider.value = 1; }
+  if (zoomVal) zoomVal.textContent = '1.0×';
+  if (indicator) { indicator.style.display = 'none'; indicator.textContent = '1.0×'; }
+  applyZoom(1.0);
+
   cameraModalInstance.show();
-  setTimeout(() => { startCamera(); }, 100);
+  setTimeout(() => { startCamera(); }, 150);
 }
+
+function applyZoom(value) {
+  currentZoom = Math.max(1, Math.min(5, parseFloat(value) || 1.0));
+
+  if (nativeZoomSupported && videoTrack) {
+    try {
+      const clamped = Math.max(nativeZoomRange.min, Math.min(nativeZoomRange.max, currentZoom));
+      videoTrack.applyConstraints({ advanced: [{ zoom: clamped }] }).catch(() => {});
+    } catch (e) { /* ignore */ }
+  }
+
+  const video = document.getElementById('cameraVideo');
+  if (video) video.style.transform = `scale(${currentZoom})`;
+
+  const zoomVal = document.getElementById('zoomValue');
+  if (zoomVal) zoomVal.textContent = currentZoom.toFixed(1) + '×';
+
+  const slider = document.getElementById('cameraZoom');
+  if (slider && Math.abs(parseFloat(slider.value) - currentZoom) > 0.01) slider.value = currentZoom;
+
+  const indicator = document.getElementById('zoomIndicator');
+  if (indicator) {
+    indicator.textContent = currentZoom.toFixed(1) + '×';
+    indicator.style.display = 'block';
+    clearTimeout(indicator._hideTimer);
+    indicator._hideTimer = setTimeout(() => { indicator.style.display = 'none'; }, 1200);
+  }
+}
+
+function stepZoom(delta) { applyZoom(currentZoom + delta); }
 
 async function startCamera() {
   const video = document.getElementById('cameraVideo');
@@ -1168,8 +1401,17 @@ async function startCamera() {
 
   stopCameraStream();
 
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    showCameraError('Camera API not supported in this browser.');
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+    showCameraError(currentLang === 'en'
+      ? 'Your browser does not support camera access (getUserMedia). Please use Chrome, Safari, or Firefox over HTTPS.'
+      : 'متصفحك لا يدعم الوصول إلى الكاميرا. يرجى استخدام Chrome أو Safari أو Firefox عبر HTTPS.');
+    return;
+  }
+
+  if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    showCameraError(currentLang === 'en'
+      ? 'Camera requires HTTPS. Please open this page via https:// (not http://).'
+      : 'تتطلب الكاميرا اتصال HTTPS. افتح هذه الصفحة عبر https:// (وليس http://).');
     return;
   }
 
@@ -1180,59 +1422,121 @@ async function startCamera() {
         ? 'Camera permission timed out. Please check browser settings and try again.'
         : 'انتهت مهلة إذن الكاميرا. تحقق من إعدادات المتصفح وحاول مرة أخرى.');
     }
-  }, 10000);
+  }, 15000);
+
+  const constraintAttempts = [
+    { video: { facingMode: { exact: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+    { video: { facingMode: { ideal: 'environment' } }, audio: false },
+    { video: { width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+    { video: true, audio: false }
+  ];
+
+  let lastErr = null;
+  for (let i = 0; i < constraintAttempts.length; i++) {
+    try {
+      console.log('Trying camera constraints attempt', i + 1);
+      cameraStream = await navigator.mediaDevices.getUserMedia(constraintAttempts[i]);
+      if (cameraStream) break;
+    } catch (err) {
+      lastErr = err;
+      console.warn('Camera attempt ' + (i + 1) + ' failed:', err.name, err.message);
+      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') break;
+    }
+  }
+
+  if (!cameraStream) {
+    clearTimeout(cameraTimeoutHandle);
+    console.error('All camera attempts failed. Last error:', lastErr);
+    let msg = currentLang === 'en' ? 'Camera access is not available.' : 'الكاميرا غير متاحة.';
+    let errName = lastErr ? lastErr.name : '';
+    let errMsg = lastErr ? (lastErr.message || '') : '';
+
+    if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+      msg = currentLang === 'en'
+        ? 'Camera permission was denied. Please allow camera access in your browser settings (tap the lock icon in the address bar → Permissions → Camera → Allow), then click Try Again.'
+        : 'تم رفض إذن الكاميرا. يرجى السماح بالكاميرا من إعدادات المتصفح (اضغط على أيقونة القفل في شريط العنوان ← الأذونات ← الكاميرا ← السماح)، ثم اضغط على إعادة المحاولة.';
+    } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+      msg = currentLang === 'en' ? 'No camera found on this device.' : 'لا توجد كاميرا على هذا الجهاز.';
+    } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+      msg = currentLang === 'en' ? 'Camera is in use by another app. Close other apps using the camera and try again.' : 'الكاميرا قيد الاستخدام من تطبيق آخر. أغلق التطبيقات الأخرى التي تستخدم الكاميرا وحاول مرة أخرى.';
+    } else if (errName === 'SecurityError') {
+      msg = currentLang === 'en' ? 'Camera requires HTTPS. Open this page via https://' : 'تتطلب الكاميرا اتصال HTTPS. افتح هذه الصفحة عبر https://';
+    } else if (errName === 'OverconstrainedError') {
+      msg = currentLang === 'en' ? 'Camera does not support the requested settings. Try again.' : 'الكاميرا لا تدعم الإعدادات المطلوبة. حاول مرة أخرى.';
+    } else if (errName === 'AbortError') {
+      msg = currentLang === 'en' ? 'Camera access was aborted. Try again.' : 'تم إلغاء الوصول إلى الكاميرا. حاول مرة أخرى.';
+    } else if (errMsg) {
+      msg = (currentLang === 'en' ? 'Camera error: ' : 'خطأ الكاميرا: ') + errMsg;
+    }
+
+    showCameraError(msg);
+    return;
+  }
+
+  clearTimeout(cameraTimeoutHandle);
+  console.log('Camera stream acquired:', cameraStream.getVideoTracks()[0]?.label || 'unknown');
+
+  video.srcObject = cameraStream;
+  video.setAttribute('playsinline', '');
+  video.setAttribute('webkit-playsinline', '');
+  video.muted = true;
 
   try {
-    let constraints = {
-      video: { facingMode: { ideal: currentFacingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
-      audio: false
-    };
+    await video.play();
+    console.log('Video play() succeeded');
+  } catch (playErr) {
+    console.warn('video.play() failed:', playErr);
+    setTimeout(() => { video.play().catch(() => {}); }, 300);
+  }
+
+  videoTrack = cameraStream.getVideoTracks()[0];
+  nativeZoomSupported = false;
+  nativeZoomRange = { min: 1, max: 1 };
+  if (videoTrack && typeof videoTrack.getCapabilities === 'function') {
     try {
-      cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
-    } catch (firstErr) {
-      console.warn('First camera attempt failed, trying fallback...', firstErr);
-      cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-    }
-
-    clearTimeout(cameraTimeoutHandle);
-    video.srcObject = cameraStream;
-    try { await video.play(); } catch (playErr) { console.warn('play() failed', playErr); }
-
-    const onReady = () => {
-      video.style.display = 'block';
-      loader.style.display = 'none';
-      errorDiv.style.display = 'none';
-      controls.style.display = 'flex';
-      shutterBtn.disabled = false;
-      video.removeEventListener('loadedmetadata', onReady);
-    };
-
-    if (video.readyState >= 2) { onReady(); }
-    else {
-      video.addEventListener('loadedmetadata', onReady);
-      setTimeout(() => {
-        if (video.style.display === 'none' && cameraStream) {
-          video.style.display = 'block';
-          loader.style.display = 'none';
-          controls.style.display = 'flex';
-          shutterBtn.disabled = false;
+      const caps = videoTrack.getCapabilities();
+      console.log('Camera capabilities:', caps);
+      if (caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
+        nativeZoomSupported = true;
+        nativeZoomRange = { min: caps.zoom.min, max: caps.zoom.max };
+        const zoomSlider = document.getElementById('cameraZoom');
+        if (zoomSlider) {
+          zoomSlider.min = caps.zoom.min;
+          zoomSlider.max = caps.zoom.max;
+          zoomSlider.step = caps.zoom.step || 0.1;
+          zoomSlider.value = caps.zoom.min;
         }
-      }, 2500);
+        currentZoom = caps.zoom.min;
+        applyZoom(currentZoom);
+      }
+    } catch (e) {
+      console.warn('Capabilities read failed', e);
     }
-  } catch (err) {
-    clearTimeout(cameraTimeoutHandle);
-    console.error('Camera error:', err);
-    let msg = currentLang === 'en' ? 'Camera access is not available.' : 'الكاميرا غير متاحة.';
-    if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-      msg = currentLang === 'en' ? 'Camera permission was denied. Tap the lock icon in the address bar, allow camera, then retry.' : 'تم رفض إذن الكاميرا. اضغط على أيقونة القفل، اسمح بالكاميرا، ثم أعد المحاولة.';
-    } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
-      msg = currentLang === 'en' ? 'No camera found on this device.' : 'لا توجد كاميرا على هذا الجهاز.';
-    } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
-      msg = currentLang === 'en' ? 'Camera is in use by another app.' : 'الكاميرا قيد الاستخدام من تطبيق آخر.';
-    } else if (err.name === 'SecurityError') {
-      msg = currentLang === 'en' ? 'Camera requires HTTPS. Open this page via https://' : 'تتطلب الكاميرا اتصال HTTPS.';
-    }
-    showCameraError(msg);
+  }
+
+  const onReady = () => {
+    console.log('Video ready. Dimensions:', video.videoWidth, 'x', video.videoHeight);
+    video.style.display = 'block';
+    loader.style.display = 'none';
+    errorDiv.style.display = 'none';
+    controls.style.display = 'flex';
+    shutterBtn.disabled = false;
+    video.removeEventListener('loadedmetadata', onReady);
+  };
+
+  if (video.readyState >= 2) {
+    onReady();
+  } else {
+    video.addEventListener('loadedmetadata', onReady);
+    setTimeout(() => {
+      if (video.style.display === 'none' && cameraStream) {
+        console.log('Fallback: showing video after timeout');
+        video.style.display = 'block';
+        loader.style.display = 'none';
+        controls.style.display = 'flex';
+        shutterBtn.disabled = false;
+      }
+    }, 2500);
   }
 }
 
@@ -1266,9 +1570,26 @@ function capturePhoto() {
   const video = document.getElementById('cameraVideo');
   const canvas = document.getElementById('cameraCanvas');
   if (!video || !video.videoWidth) { alert('Camera not ready yet.'); return; }
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  canvas.getContext('2d').drawImage(video, 0, 0);
+
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  canvas.width = vw;
+  canvas.height = vh;
+  const ctx = canvas.getContext('2d');
+
+  if (nativeZoomSupported) {
+    ctx.drawImage(video, 0, 0, vw, vh);
+  } else if (currentZoom > 1.0) {
+    const scale = currentZoom;
+    const sw = vw / scale;
+    const sh = vh / scale;
+    const sx = (vw - sw) / 2;
+    const sy = (vh - sh) / 2;
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, vw, vh);
+  } else {
+    ctx.drawImage(video, 0, 0, vw, vh);
+  }
+
   let dataUrl = canvas.toDataURL('image/jpeg', 0.85);
   const sizeInBytes = Math.round((dataUrl.length - 22) * 3 / 4);
   if (sizeInBytes > 2 * 1024 * 1024) dataUrl = canvas.toDataURL('image/jpeg', 0.6);
@@ -1277,9 +1598,17 @@ function capturePhoto() {
 }
 
 function applyCapturedPhoto(dataUrl) {
-  if (cameraTarget === 'overall') {
+  if (cameraTarget === 'profile') {
+    saveProfilePhoto(dataUrl);
+  } else if (cameraTarget === 'overall') {
     currentOverallPhoto = dataUrl;
     document.getElementById('overallPreview').innerHTML = `<img class="photo-thumb" src="${dataUrl}" alt="Overall evidence">`;
+  } else if (cameraTarget && cameraTarget.startsWith('add')) {
+    const previewDiv = document.getElementById(cameraTarget + 'preview');
+    if (previewDiv) {
+      previewDiv.innerHTML = `<img class="photo-thumb" src="${dataUrl}" alt="Additional evidence">`;
+      previewDiv.dataset.data = dataUrl;
+    }
   } else if (cameraTarget) {
     const previewDiv = document.getElementById(cameraTarget + 'preview');
     if (previewDiv) {
@@ -1299,6 +1628,7 @@ function stopCameraStream() {
     cameraStream.getTracks().forEach(t => t.stop());
     cameraStream = null;
   }
+  videoTrack = null;
   const video = document.getElementById('cameraVideo');
   if (video) { video.pause(); video.srcObject = null; }
 }
@@ -1313,6 +1643,86 @@ document.getElementById('cameraModal').addEventListener('hidden.bs.modal', () =>
   clearTimeout(cameraTimeoutHandle);
   stopCameraStream();
 });
+
+/* ===== Pinch-to-zoom ===== */
+(function attachPinchZoom() {
+  const video = document.getElementById('cameraVideo');
+  if (!video) return;
+
+  function getDistance(t1, t2) {
+    const dx = t1.clientX - t2.clientX;
+    const dy = t1.clientY - t2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  video.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      pinchStartDistance = getDistance(e.touches[0], e.touches[1]);
+      pinchStartZoom = currentZoom;
+    }
+  }, { passive: true });
+
+  video.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const dist = getDistance(e.touches[0], e.touches[1]);
+      const ratio = dist / pinchStartDistance;
+      applyZoom(pinchStartZoom * ratio);
+    }
+  }, { passive: false });
+
+  video.addEventListener('touchend', () => { pinchStartDistance = 0; }, { passive: true });
+})();
+
+/* ============================================================
+   PROFILE PHOTO
+   ============================================================ */
+async function handleProfilePhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { alert('Please use a photo smaller than 2 MB.'); e.target.value = ''; return; }
+  const data = await readFileAsDataURL(file);
+  saveProfilePhoto(data);
+  e.target.value = '';
+}
+
+function saveProfilePhoto(dataUrl) {
+  db.profile.photo = dataUrl;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  updateProfileUI();
+  alert(currentLang === 'en' ? 'Profile picture updated!' : 'تم تحديث الصورة الشخصية!');
+}
+
+function clearProfilePhoto() {
+  db.profile.photo = '';
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  updateProfileUI();
+}
+
+function updateProfileUI() {
+  const headerAvatar = document.getElementById('headerAuditorAvatar');
+  const settingsAvatar = document.getElementById('settingsAuditorAvatar');
+  const headerName = document.getElementById('headerAuditorName');
+
+  const photo = db.profile.photo || '';
+  const name = db.profile.name || 'Auditor';
+
+  if (headerAvatar) {
+    if (photo) {
+      headerAvatar.innerHTML = `<img src="${photo}" alt="Auditor">`;
+    } else {
+      headerAvatar.innerHTML = `<i class="bi bi-person-fill"></i>`;
+    }
+  }
+  if (settingsAvatar) {
+    if (photo) {
+      settingsAvatar.innerHTML = `<img src="${photo}" alt="Auditor">`;
+    } else {
+      settingsAvatar.innerHTML = `<i class="bi bi-person-fill" style="color:var(--ws-green);"></i>`;
+    }
+  }
+  if (headerName) headerName.textContent = name;
+}
 
 /* ============================================================
    CLOCK
@@ -1338,7 +1748,8 @@ function loadData() {
       const parsed = JSON.parse(raw);
       db.audits = parsed.audits || [];
       db.actions = parsed.actions || [];
-      db.profile = parsed.profile || { name: '', role: 'Auditor' };
+      db.profile = parsed.profile || { name: '', role: 'Auditor', photo: '' };
+      if (!db.profile.photo) db.profile.photo = '';
     }
   } catch (e) { console.warn('Load error', e); }
 }
@@ -1405,7 +1816,11 @@ const i18n = {
     findStore: "Search store, auditor or date",
     overall: "Overall", rowTitle: "Title", rowDetails: "Details", remove: "Remove",
     cameraTitle: "Take Photo", cameraError: "Camera access is not available.",
-    chooseFromFiles: "Choose from Files"
+    chooseFromFiles: "Choose from Files",
+    viewDetails: "View Details", hideDetails: "Hide Details",
+    additionalInfoLabel: "Additional Information",
+    additionalResult: "Result",
+    auditorProfile: "Auditor"
   },
   ar: {
     headerSub: "فحص سلامة الغذاء والعمليات",
@@ -1461,7 +1876,11 @@ const i18n = {
     findStore: "ابحث عن متجر، مقيّم أو تاريخ",
     overall: "عام", rowTitle: "العنوان", rowDetails: "التفاصيل", remove: "إزالة",
     cameraTitle: "التقاط صورة", cameraError: "كاميرا غير متاحة.",
-    chooseFromFiles: "اختر من الملفات"
+    chooseFromFiles: "اختر من الملفات",
+    viewDetails: "عرض التفاصيل", hideDetails: "إخفاء التفاصيل",
+    additionalInfoLabel: "معلومات إضافية",
+    additionalResult: "النتيجة",
+    auditorProfile: "المقيّم"
   }
 };
 
@@ -1530,9 +1949,7 @@ function switchTab(tab) {
   if (tab === 'actions') renderActions();
   if (window.innerWidth < 768) {
     const menu = document.getElementById('mainMenu');
-    if (menu.classList.contains('show')) {
-      new bootstrap.Collapse(menu).hide();
-    }
+    if (menu.classList.contains('show')) new bootstrap.Collapse(menu).hide();
   }
 }
 
@@ -1624,9 +2041,7 @@ function updateScore() {
   }
   if (infoEl) infoEl.textContent = `${pass} ${t('pass')} · ${fail} ${t('fail')} · ${na} ${t('na')} · ${rows.length - answered} ${t('pending')}`;
   if (failSumEl) {
-    const failures = rows.filter(r => r.dataset.result === 'Fail').map(r => {
-      return currentLang === 'en' ? r.dataset.itemEn : r.dataset.itemAr;
-    });
+    const failures = rows.filter(r => r.dataset.result === 'Fail').map(r => currentLang === 'en' ? r.dataset.itemEn : r.dataset.itemAr);
     failSumEl.textContent = failures.length ? `${failures.length} ${t('failItems')}: ${failures.slice(0, 2).join('; ')}${failures.length > 2 ? '…' : ''}` : t('failSummary');
   }
 }
@@ -1659,6 +2074,16 @@ async function handleCheckPhoto(id, e) {
   previewDiv.dataset.data = data;
 }
 
+async function handleAdditionalPhoto(id, e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { alert('Please use a photo smaller than 2 MB.'); e.target.value = ''; return; }
+  const data = await readFileAsDataURL(file);
+  const previewDiv = document.getElementById(id + 'preview');
+  previewDiv.innerHTML = `<img class="photo-thumb" src="${data}" alt="Additional evidence">`;
+  previewDiv.dataset.data = data;
+}
+
 function startVisit() {
   visitStartTime = new Date();
   visitEndTime = null;
@@ -1675,9 +2100,7 @@ function finishVisit() {
   document.getElementById('finishVisitBtn').disabled = true;
 }
 
-function formatTime(d) {
-  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
+function formatTime(d) { return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
 
 function addAdditionalRow() {
   additionalRowCounter++;
@@ -1686,6 +2109,7 @@ function addAdditionalRow() {
   const div = document.createElement('div');
   div.className = 'additional-row';
   div.id = id;
+  div.dataset.result = '';
   div.innerHTML = `
     <button class="remove-row" onclick="document.getElementById('${id}').remove()" title="${t('remove')}"><i class="bi bi-x-circle"></i></button>
     <div class="row g-2">
@@ -1696,16 +2120,51 @@ function addAdditionalRow() {
         <input type="text" class="form-control form-control-sm" id="${id}details" placeholder="${t('rowDetails')}">
       </div>
     </div>
+    <div class="d-flex gap-1 mt-2 flex-wrap align-items-center">
+      <button type="button" class="choice-btn" onclick="setAdditionalResult('${id}','Pass',this)">${t('pass')}</button>
+      <button type="button" class="choice-btn" onclick="setAdditionalResult('${id}','Fail',this)">${t('fail')}</button>
+      <button type="button" class="choice-btn" onclick="setAdditionalResult('${id}','N/A',this)">${t('na')}</button>
+      <span class="badge-status badge-pending ms-2" id="${id}badge">${t('pending')}</span>
+    </div>
+    <div class="mt-2">
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn btn-ws-mint btn-sm" onclick="openCamera('${id}')"><i class="bi bi-camera"></i> ${t('btnCamera')}</button>
+        <button class="btn btn-ws-mint btn-sm" onclick="document.getElementById('${id}lib').click()"><i class="bi bi-image"></i> ${t('btnLibrary')}</button>
+      </div>
+      <input type="file" id="${id}lib" accept="image/*" hidden onchange="handleAdditionalPhoto('${id}',event)">
+      <div id="${id}preview"></div>
+    </div>
   `;
   container.appendChild(div);
+}
+
+function setAdditionalResult(id, result, btn) {
+  const row = document.getElementById(id);
+  if (!row) return;
+  row.dataset.result = result;
+  row.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('chosen-pass', 'chosen-fail', 'chosen-na'));
+  if (result === 'Pass') btn.classList.add('chosen-pass');
+  else if (result === 'Fail') btn.classList.add('chosen-fail');
+  else if (result === 'N/A') btn.classList.add('chosen-na');
+
+  const badge = document.getElementById(id + 'badge');
+  if (badge) {
+    badge.textContent = result === 'Pass' ? t('pass') : result === 'Fail' ? t('fail') : t('na');
+    badge.className = 'badge-status ' + (result === 'Pass' ? 'badge-pass' : result === 'Fail' ? 'badge-fail' : 'badge-na');
+  }
 }
 
 function getAdditionalRows() {
   const rows = [];
   document.querySelectorAll('.additional-row').forEach(el => {
-    const title = el.querySelector('input[id$="title"]')?.value.trim() || '';
-    const details = el.querySelector('input[id$="details"]')?.value.trim() || '';
-    if (title || details) rows.push({ title, details });
+    const titleInput = el.querySelector('input[id$="title"]');
+    const detailsInput = el.querySelector('input[id$="details"]');
+    const previewDiv = el.querySelector('[id$="preview"]');
+    const title = titleInput ? titleInput.value.trim() : '';
+    const details = detailsInput ? detailsInput.value.trim() : '';
+    const result = el.dataset.result || '';
+    const photo = previewDiv ? (previewDiv.dataset.data || '') : '';
+    if (title || details || result || photo) rows.push({ title, details, result, photo });
   });
   return rows;
 }
@@ -1758,6 +2217,9 @@ async function saveAudit() {
     photo: currentOverallPhoto,
     checks, additionalRows,
     score, pass, fail, na, total: checks.length,
+    auditorName: db.profile.name || '',
+    auditorPhoto: db.profile.photo || '',
+    auditorRole: db.profile.role || 'Auditor',
     startTime: visitStartTime ? visitStartTime.toISOString() : '',
     endTime: visitEndTime ? visitEndTime.toISOString() : '',
     created: new Date().toISOString()
@@ -1809,9 +2271,7 @@ function resetAuditForm() {
 
 function renderRecords() {
   const q = (document.getElementById('recordSearch')?.value || '').toLowerCase();
-  const list = db.audits.filter(a =>
-    [a.storeName, a.location, a.manager, a.date].join(' ').toLowerCase().includes(q)
-  );
+  const list = db.audits.filter(a => [a.storeName, a.location, a.manager, a.date].join(' ').toLowerCase().includes(q));
   const el = document.getElementById('recordsList');
   if (!list.length) { el.innerHTML = `<div class="text-center text-muted py-4">${t('noAudits')}</div>`; return; }
   let html = `<div class="table-responsive"><table class="table table-hover align-middle"><thead><tr>
@@ -1819,6 +2279,7 @@ function renderRecords() {
   </tr></thead><tbody>`;
   list.forEach(a => {
     const scoreBadge = a.score < 75 ? 'badge-fail' : a.score < 90 ? 'badge-na' : 'badge-pass';
+    const hasAdditional = a.additionalRows && a.additionalRows.length > 0;
     html += `<tr>
       <td style="font-size:0.85rem;">${escapeHtml(a.date)}</td>
       <td><b>${escapeHtml(a.storeName)}</b><br><small class="text-muted">${escapeHtml(a.location)}</small></td>
@@ -1826,13 +2287,49 @@ function renderRecords() {
       <td><span class="badge-status ${scoreBadge}">${a.score}%</span></td>
       <td>${a.fail}</td>
       <td class="text-nowrap">
-        <button class="btn btn-ws-outline btn-sm" onclick="requestPdfExport('${a.id}')"><i class="bi bi-file-text"></i></button>
-        <button class="btn btn-ws-danger btn-sm" onclick="deleteAudit('${a.id}')"><i class="bi bi-trash"></i></button>
+        <button class="btn btn-ws-outline btn-sm" onclick="requestPdfExport('${a.id}')" title="PDF"><i class="bi bi-file-text"></i></button>
+        ${hasAdditional ? `<button class="btn btn-ws-mint btn-sm" onclick="toggleRecordDetails('${a.id}', this)" title="${t('additionalInfoLabel')}"><i class="bi bi-list-ul"></i></button>` : ''}
+        <button class="btn btn-ws-danger btn-sm" onclick="deleteAudit('${a.id}')" title="Delete"><i class="bi bi-trash"></i></button>
       </td>
     </tr>`;
+    if (hasAdditional) {
+      html += `<tr id="details-${a.id}" style="display:none;">
+        <td colspan="6" style="background:var(--ws-mint);">
+          <strong style="color:var(--ws-green);">${t('additionalInfoLabel')}:</strong>
+          <table class="table table-sm table-bordered mt-2 mb-0">
+            <thead><tr><th>${t('rowTitle')}</th><th>${t('rowDetails')}</th><th>${t('additionalResult')}</th><th>Photo</th></tr></thead>
+            <tbody>${a.additionalRows.map(r => {
+              const res = r.result || '';
+              const resBadge = res === 'Pass' ? 'badge-pass' : res === 'Fail' ? 'badge-fail' : res === 'N/A' ? 'badge-na' : 'badge-pending';
+              const resText = res === 'Pass' ? t('pass') : res === 'Fail' ? t('fail') : res === 'N/A' ? t('na') : t('pending');
+              return `<tr>
+                <td>${escapeHtml(r.title || '—')}</td>
+                <td>${escapeHtml(r.details || '—')}</td>
+                <td><span class="badge-status ${resBadge}">${resText}</span></td>
+                <td>${r.photo ? `<img class="photo-thumb" src="${r.photo}" alt="Additional evidence">` : '—'}</td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table>
+        </td>
+      </tr>`;
+    }
   });
   html += `</tbody></table></div>`;
   el.innerHTML = html;
+}
+
+function toggleRecordDetails(auditId, btn) {
+  const row = document.getElementById('details-' + auditId);
+  if (!row) return;
+  if (row.style.display === 'none') {
+    row.style.display = '';
+    btn.innerHTML = `<i class="bi bi-chevron-up"></i>`;
+    btn.title = t('hideDetails');
+  } else {
+    row.style.display = 'none';
+    btn.innerHTML = `<i class="bi bi-list-ul"></i>`;
+    btn.title = t('additionalInfoLabel');
+  }
 }
 
 function deleteAudit(id) {
@@ -1906,6 +2403,9 @@ function renderDashboard() {
   `).join('')}</tbody></table>` : `<div class="text-center text-muted py-3">${t('noRecent')}</div>`;
 }
 
+/* ============================================================
+   REPORT — now includes auditor profile picture
+   ============================================================ */
 function viewReport(id) {
   const a = db.audits.find(x => x.id === id);
   if (!a) return;
@@ -1913,11 +2413,13 @@ function viewReport(id) {
   const startTime = a.startTime ? new Date(a.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—';
   const endTime = a.endTime ? new Date(a.endTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—';
 
+  const auditorPhoto = a.auditorPhoto || db.profile.photo || '';
+  const auditorName = a.auditorName || db.profile.name || '—';
+  const auditorRole = a.auditorRole || db.profile.role || 'Auditor';
+
   const grouped = {};
   a.checks.forEach(c => {
-    const key = CHECKLIST.find(g =>
-      g.items.some(i => i.en === c.itemEn || i.ar === c.itemAr)
-    )?.[currentLang === 'en' ? 'groupEn' : 'groupAr'] || t('overall');
+    const key = CHECKLIST.find(g => g.items.some(i => i.en === c.itemEn || i.ar === c.itemAr))?.[currentLang === 'en' ? 'groupEn' : 'groupAr'] || t('overall');
     if (!grouped[key]) grouped[key] = [];
     grouped[key].push(c);
   });
@@ -1927,6 +2429,17 @@ function viewReport(id) {
       <h3 style="color:var(--ws-green); font-weight:800;">${t('reportTitle')}</h3>
       <p class="text-muted">${escapeHtml(a.storeName)} · ${escapeHtml(a.location)}</p>
     </div>
+
+    <!-- AUDITOR INFO BOX WITH PROFILE PICTURE -->
+    <div style="display:flex; align-items:center; gap:16px; padding:14px; background:var(--ws-mint); border-radius:12px; margin-bottom:16px; border:1px solid var(--ws-border);">
+      ${auditorPhoto ? `<img src="${auditorPhoto}" alt="Auditor" style="width:70px; height:70px; border-radius:50%; object-fit:cover; border:3px solid var(--ws-green); flex-shrink:0;">` : `<div style="width:70px; height:70px; border-radius:50%; background:var(--ws-green); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.8rem; flex-shrink:0;"><i class="bi bi-person-fill"></i></div>`}
+      <div>
+        <div style="font-size:0.75rem; color:var(--ws-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">${t('auditor')}</div>
+        <div style="font-size:1.1rem; font-weight:800; color:var(--ws-green);">${escapeHtml(auditorName)}</div>
+        <div style="font-size:0.82rem; color:var(--ws-muted);">${escapeHtml(auditorRole)}</div>
+      </div>
+    </div>
+
     <table class="table table-bordered">
       <tr><th>${t('date')}</th><td>${escapeHtml(a.date)}</td><th>${t('shift')}</th><td>${escapeHtml(a.shift)}</td></tr>
       <tr><th>${t('startTime')}</th><td>${startTime}</td><th>${t('endTime')}</th><td>${endTime}</td></tr>
@@ -1939,8 +2452,17 @@ function viewReport(id) {
     ${(a.additionalRows && a.additionalRows.length) ? `
       <h5 style="color:var(--ws-green);">${t('additionalInfo')}</h5>
       <table class="table table-bordered">
-        <thead><tr><th>${t('rowTitle')}</th><th>${t('rowDetails')}</th></tr></thead>
-        <tbody>${a.additionalRows.map(r => `<tr><td>${escapeHtml(r.title)}</td><td>${escapeHtml(r.details)}</td></tr>`).join('')}</tbody>
+        <thead><tr><th>${t('rowTitle')}</th><th>${t('rowDetails')}</th><th>${t('additionalResult')}</th><th>Photo</th></tr></thead>
+        <tbody>${a.additionalRows.map(r => {
+          const res = r.result || '';
+          const resText = res === 'Pass' ? t('pass') : res === 'Fail' ? t('fail') : res === 'N/A' ? t('na') : t('pending');
+          return `<tr>
+            <td>${escapeHtml(r.title || '—')}</td>
+            <td>${escapeHtml(r.details || '—')}</td>
+            <td>${resText}</td>
+            <td>${r.photo ? `<img class="photo-thumb" src="${r.photo}" alt="Additional evidence">` : '—'}</td>
+          </tr>`;
+        }).join('')}</tbody>
       </table>
     ` : ''}
     ${Object.entries(grouped).map(([g, cs]) => `
@@ -2006,9 +2528,10 @@ function importData(e) {
 
 function clearAllData() {
   if (!confirm(t('confirmClearAll'))) return;
-  db = { audits: [], actions: [], profile: { name: '', role: 'Auditor' } };
+  db = { audits: [], actions: [], profile: { name: '', role: 'Auditor', photo: '' } };
   persist();
   resetAuditForm();
+  updateProfileUI();
 }
 
 function saveProfile() {
@@ -2016,6 +2539,7 @@ function saveProfile() {
   db.profile.role = document.getElementById('roleSelect').value;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   document.getElementById('profileMsg').textContent = currentLang === 'en' ? 'Profile saved.' : 'تم حفظ الملف.';
+  updateProfileUI();
 }
 
 function renderAll() {
@@ -2042,29 +2566,131 @@ function init() {
   document.getElementById('roleSelect').value = db.profile.role || 'Auditor';
   applyLanguage();
   renderAll();
+  updateProfileUI();
 
-  if ('serviceWorker' in navigator) {
-    const swCode = `
-      self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
-      self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-      self.addEventListener('fetch', e => {
-        e.respondWith(caches.open('ws-audit-v1').then(cache => {
-          return fetch(e.request).then(res => {
-            if (e.request.method === 'GET' && res.status === 200) {
-              cache.put(e.request, res.clone());
-            }
-            return res;
-          }).catch(() => cache.match(e.request));
-        }));
-      });
-    `;
-    const blob = new Blob([swCode], { type: 'application/javascript' });
-    const swUrl = URL.createObjectURL(blob);
-    navigator.serviceWorker.register(swUrl).catch(() => {});
-  }
+  
 }
 
 init();
+</script>
+<!-- WithStand fixes: paste this whole block just above </body> -->
+<style>
+  html { height:auto !important; overflow-y:auto !important; touch-action:auto !important; }
+  body { height:auto !important; min-height:100vh; overflow:visible !important; touch-action:auto !important; }
+  @media print {
+    body.has-report main > :not(#reportSection) { display:none !important; }
+    #reportSection img { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    #reportSection .card { break-inside:auto; }
+    #reportSection tr { break-inside:avoid; }
+  }
+</style>
+<script>
+(function () {
+  // Shrink photos so large phone pictures are accepted and fit in storage
+  function shrink(file, max) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k);
+        c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.65));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+      img.src = url;
+    });
+  }
+
+  async function use(file, target) {
+    if (!file) return;
+    try {
+      const data = await shrink(file, target === 'profile' ? 400 : 1000);
+      cameraTarget = target;
+      applyCapturedPhoto(data);
+      if (target === 'overall') currentOverallPhoto = data;
+    } catch (e) {
+      alert('Could not save this photo. Try another photo, or export a backup and free some space.');
+    }
+  }
+
+  // Open the phone's own camera app
+  window.openCamera = function (target) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.setAttribute('capture', target === 'profile' ? 'user' : 'environment');
+    input.style.display = 'none';
+    input.onchange = () => { use(input.files[0], target); input.remove(); };
+    document.body.appendChild(input);
+    input.click();
+  };
+
+  const fromLibrary = (e, target) => { const f = e.target.files[0]; e.target.value = ''; use(f, target); };
+  window.handleOverallPhoto = e => fromLibrary(e, 'overall');
+  window.handleProfilePhoto = e => fromLibrary(e, 'profile');
+  window.handleCheckPhoto = (id, e) => fromLibrary(e, id);
+  window.handleAdditionalPhoto = (id, e) => fromLibrary(e, id);
+
+  // Warn if storage is full instead of failing silently
+  window.persist = function () {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+    catch (e) {
+      loadData();
+      alert('Storage is full. Export a backup, delete old audits, then save again.');
+      throw e;
+    }
+    renderAll();
+  };
+
+  // Local date (the old code used UTC, wrong just after midnight in Qatar)
+  function setToday() {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    document.getElementById('auditDate').value = d.toISOString().slice(0, 10);
+  }
+  const oldReset = window.resetAuditForm;
+  window.resetAuditForm = function () { oldReset(); setToday(); };
+  setToday();
+
+  // Clear the form after saving without asking a second question
+  const oldSave = window.saveAudit;
+  window.saveAudit = async function () {
+    const ask = window.confirm;
+    window.confirm = m => m === t('confirmClear') ? true : ask.call(window, m);
+    try { await oldSave(); } finally { window.confirm = ask; }
+  };
+
+  // Keep answers, notes and photos when switching language
+  const oldLang = window.toggleLanguage;
+  window.toggleLanguage = function () {
+    const saved = [...document.querySelectorAll('.check-item')].map(r => ({
+      result: r.dataset.result,
+      note: document.getElementById(r.dataset.id + 'note').value,
+      photo: document.getElementById(r.dataset.id + 'preview').dataset.data
+    }));
+    oldLang();
+    document.querySelectorAll('.check-item').forEach((r, i) => {
+      const s = saved[i], id = r.dataset.id;
+      if (s.result) setResult(id, s.result, r.querySelectorAll('.choice-btn')[['Pass','Fail','N/A'].indexOf(s.result)]);
+      document.getElementById(id + 'note').value = s.note;
+      if (s.photo) { cameraTarget = id; applyCapturedPhoto(s.photo); }
+    });
+  };
+
+  // Print only the report, and hide it when changing tabs
+  const oldView = window.viewReport;
+  window.viewReport = function (id) { oldView(id); document.body.classList.add('has-report'); };
+  const oldTab = window.switchTab;
+  window.switchTab = function (tab) {
+    document.getElementById('reportSection').style.display = 'none';
+    document.body.classList.remove('has-report');
+    oldTab(tab);
+  };
+})();
 </script>
 </body>
 </html>
