@@ -2692,5 +2692,47 @@ init();
   };
 })();
 </script>
+<!-- Locked auditor photo -->
+<style>
+  .ws-auditor-avatar { cursor:default !important; }
+  .ws-auditor-avatar:hover { transform:none !important; }
+  .ws-auditor-avatar::after { display:none !important; }
+</style>
+<script>
+(function () {
+  const AUDITOR_PHOTO = 'https://ghostkmr.github.io/withstandaudittool/faizan.jpeg';
+  new Image().src = AUDITOR_PHOTO; // load early so it is ready for the PDF
+
+  // Always show the fixed photo
+  window.updateProfileUI = function () {
+    db.profile.photo = AUDITOR_PHOTO;
+    ['headerAuditorAvatar', 'settingsAuditorAvatar'].forEach(id => {
+      document.getElementById(id).innerHTML = `<img src="${AUDITOR_PHOTO}" alt="Auditor">`;
+    });
+    document.getElementById('headerAuditorName').textContent = db.profile.name || 'Auditor';
+  };
+
+  // Block every way of changing it
+  window.saveProfilePhoto = window.clearProfilePhoto = window.handleProfilePhoto = function () {};
+  ['headerAuditorAvatar', 'settingsAuditorAvatar'].forEach(id =>
+    document.getElementById(id).removeAttribute('onclick'));
+  document.getElementById('headerProfileFile').remove();
+  document.getElementById('settingsProfileFile').remove();
+  document.getElementById('auditorHeaderWrap').removeAttribute('title');
+  document.getElementById('btnClearProfilePhoto').parentElement.remove();
+  document.getElementById('settingsAuditorAvatar').nextElementSibling
+    .querySelector('small').textContent = 'Fixed photo. Appears in the header and PDF report.';
+
+  // Use it in reports too, including old saved audits
+  const oldView = window.viewReport;
+  window.viewReport = function (id) {
+    const a = db.audits.find(x => x.id === id);
+    if (a) a.auditorPhoto = AUDITOR_PHOTO;
+    oldView(id);
+  };
+
+  updateProfileUI();
+})();
+</script>
 </body>
 </html>
